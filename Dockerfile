@@ -7,12 +7,8 @@ FROM docker.io/library/ruby:$RUBY_VERSION-slim AS base
 # Rails app lives here
 WORKDIR /rails
 
-# Set production environment
-ENV RAILS_ENV="production" \
-    BUNDLE_DEPLOYMENT="1" \
-    BUNDLE_PATH="/usr/local/bundle" \
-    BUNDLE_WITHOUT="development"
-
+# Envariables used through all stages
+ENV RAILS_ENV="production"
 
 # Throw-away build stage to reduce size of final image
 FROM base AS build
@@ -35,7 +31,10 @@ RUN apt-get update -qq && \
 
 # Install application gems
 COPY .ruby-version Gemfile Gemfile.lock ./
-RUN bundle install && \
+RUN bundle config set --local "deployment" "true" && \
+    bundle config set --local "frozen" "true" && \
+    bundle config set --local "with" "default:production" && \
+    bundle install --verbose --no-cache && \
     rm -rf ~/.bundle/ "${BUNDLE_PATH}"/ruby/*/cache "${BUNDLE_PATH}"/ruby/*/bundler/gems/*/.git && \
     bundle exec bootsnap precompile --gemfile
 
