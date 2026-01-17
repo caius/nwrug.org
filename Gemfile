@@ -40,5 +40,6 @@ group :development, :test do
 end
 
 group :tools do
+  gem 'dockerfile-rails', require: false
   gem 'kamal', '~>2'
 end
