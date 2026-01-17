@@ -78,6 +78,9 @@ RUN groupadd --system --gid 1000 rails && \
     chown -R 1000:1000 db log tmp
 USER 1000:1000
 
+# Deployment options
+ENV RUBY_YJIT_ENABLE="1"
+
 # Entrypoint prepares the database.
 ENTRYPOINT ["/rails/bin/docker-entrypoint"]
 
